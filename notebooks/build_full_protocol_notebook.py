@@ -1,0 +1,188 @@
+"""Generates notebooks/mpaco_full_protocol.ipynb -- the real, paper-matching,
+checkpointed/resumable experiment (as opposed to mpaco_kaggle.ipynb, the fast
+small-scale demo notebook used for the class presentation).
+
+Run this script once locally; the .ipynb itself is what gets uploaded to
+Kaggle and re-run every session until the protocol is fully complete."""
+import nbformat as nbf
+
+nb = nbf.v4.new_notebook()
+cells = []
+
+cells.append(nbf.v4.new_markdown_cell(
+"""# MPACO — full paper-matching protocol (checkpointed, multi-session)
+
+This is the **publication-track** experiment, not the class demo
+(`mpaco_kaggle.ipynb` is the fast version for that). Every setting here
+matches the reference paper and its own basis (FACO) exactly — see
+`docs/benchmarks.md` for the source of every number:
+
+- Real TSPLIB instances (`lin318`, `pcb442`, `att532`, `rat783`, `pr1002`),
+  not synthetic random ones, with correct per-instance distance formulas
+  (`att532` is `ATT`, not Euclidean) and the paper's own known-optimal
+  tour lengths for gap% reporting.
+- `max_iter = 5000`, `n_trials = 30` independent runs per condition,
+  `k1 = k2 = 16`, `m = 1`, the paper's `n_ants` formula — all stated
+  directly in the paper or in FACO, none guessed.
+- The same 5-condition ablation design as the class demo (A..E).
+
+**Why this notebook looks different from a normal one:** measured
+end-to-end, this protocol is roughly 40-85 CPU-hours across all 5
+instances even with process-pool parallelism across Kaggle's CPU cores —
+far past a single free-tier Kaggle session's ~9-12 hour cap. So this
+notebook is built to be **re-run every session until it reports fully
+done**, picking up exactly where the previous session stopped. Nothing
+about the experiment itself (seeds, hyperparameters, instances) changes
+between sessions — only how the ~60-hour compute is spread across however
+many sessions it takes.
+
+## How to actually run this across multiple Kaggle sessions
+
+Kaggle wipes `/kaggle/working/` between interactive sessions, but a
+notebook's own prior **output** (from "Save Version" -> "Save & Run All")
+can be reattached as an input to the next run. So each session:
+
+1. If this is **not** the first session: click *Add Data* -> *Notebook
+   Output Files* -> this same notebook -> pick the most recent version.
+   That mounts the previous session's `checkpoints/` folder under
+   `/kaggle/input/<this-notebook-slug>/checkpoints/`.
+2. Run all cells. The setup cell below auto-detects and copies that
+   mounted folder into `/kaggle/working/checkpoints/` before resuming, so
+   you don't need to do anything else manually.
+3. Set `SESSION_TIME_BUDGET_HOURS` below to something comfortably under
+   Kaggle's session cap (default 8h). The run stops cleanly at that mark,
+   checkpoints everything completed so far, and the notebook finishes
+   normally (so it can be committed).
+4. Click *Save Version* -> *Save & Run All* so this session's
+   `checkpoints/` folder becomes the next session's input.
+5. Repeat until the final cell reports **all instances complete**.
+"""))
+
+cells.append(nbf.v4.new_markdown_cell("## 1. Setup"))
+cells.append(nbf.v4.new_code_cell(
+"""import glob, os, shutil, sys, subprocess
+
+REPO_URL = "https://github.com/ProHamedM/mpaco-lab.git"  # update to the real repo URL
+REPO_DIR = "/kaggle/working/mpaco-lab"
+CKPT_DIR = "/kaggle/working/checkpoints"
+
+if not os.path.exists(REPO_DIR):
+    subprocess.run(["git", "clone", "--depth", "1", REPO_URL, REPO_DIR], check=False)
+
+src_path = os.path.join(REPO_DIR, "src")
+if os.path.isdir(src_path) and src_path not in sys.path:
+    sys.path.insert(0, src_path)
+
+!pip install -q numpy scipy networkx pandas matplotlib
+
+# TSPLIB .tsp files are gitignored in the repo (licensing), so fetch them here.
+subprocess.run([sys.executable, os.path.join(REPO_DIR, "scripts", "download_tsplib.py")], check=False)
+
+# Auto-resume: look for a previous session's checkpoints mounted as an input
+# dataset (see markdown above -- "Add Data > Notebook Output Files").
+if not os.path.isdir(CKPT_DIR):
+    candidates = glob.glob("/kaggle/input/*/checkpoints")
+    if candidates:
+        shutil.copytree(candidates[0], CKPT_DIR)
+        print(f"Resumed from previous session's checkpoint: {candidates[0]}")
+    else:
+        os.makedirs(CKPT_DIR, exist_ok=True)
+        print("No previous checkpoint found -- starting fresh.")
+else:
+    print("Checkpoint directory already present in this session.")
+"""))
+
+cells.append(nbf.v4.new_code_cell(
+"""from mpaco.tsp_io import load_tsplib
+from mpaco.checkpoint import run_full_protocol, instance_progress, load_checkpointed_results
+from mpaco.benchmark import summarize, plot_ablation_bars, plot_convergence
+
+INSTANCE_NAMES = ["lin318", "pcb442", "att532", "rat783", "pr1002"]
+instances = [load_tsplib(f"{REPO_DIR}/data/tsplib/{n}.tsp") for n in INSTANCE_NAMES]
+
+for inst in instances:
+    print(inst.name, inst.n, "cities, edge_weight_type =", inst.edge_weight_type)
+"""))
+
+cells.append(nbf.v4.new_markdown_cell(
+"""## 2. Run (or resume) this session's share of the protocol
+
+`N_TRIALS=30` and `MAX_ITER=5000` are the paper's own values -- do not
+lower these to make a single session finish faster; that's exactly the
+"smoke test" shortcut this notebook exists to avoid. The only knob meant
+to be tuned per-session is the time budget.
+"""))
+cells.append(nbf.v4.new_code_cell(
+"""N_TRIALS = 30
+MAX_ITER = 5000
+SESSION_TIME_BUDGET_HOURS = 8  # comfortably under Kaggle's free-tier session cap
+N_WORKERS = -1  # use all available CPU cores
+
+results = run_full_protocol(
+    instances,
+    checkpoint_dir=CKPT_DIR,
+    n_trials=N_TRIALS,
+    max_iter=MAX_ITER,
+    n_workers=N_WORKERS,
+    time_budget_s=SESSION_TIME_BUDGET_HOURS * 3600,
+    progress=True,
+)
+
+all_done = all(r.done for r in results)
+print()
+print("ALL INSTANCES COMPLETE" if all_done else "Not finished yet -- commit this version and resume next session.")
+"""))
+
+cells.append(nbf.v4.new_markdown_cell(
+"""## 3. Results so far (partial results are fine to look at any session)
+
+This reads whatever has been checkpointed so far -- it works identically
+whether the protocol is 10% done or 100% done, so you can sanity-check
+progress every session without waiting for full completion.
+"""))
+cells.append(nbf.v4.new_code_cell(
+"""combined = load_checkpointed_results(CKPT_DIR, INSTANCE_NAMES)
+if len(combined):
+    summary = summarize(combined)
+    print(summary.to_string(index=False))
+else:
+    print("No completed runs yet.")
+"""))
+
+cells.append(nbf.v4.new_code_cell(
+"""from IPython.display import Image, display
+
+histories_by_instance = combined.attrs.get("histories_by_instance", {}) if len(combined) else {}
+for inst in instances:
+    inst_summary = summary[summary["instance"] == inst.name] if len(combined) else None
+    if inst_summary is None or not len(inst_summary):
+        continue
+    plot_ablation_bars(
+        inst_summary, f"Ablation study -- {inst.name} (partial or final)",
+        f"/kaggle/working/ablation_{inst.name}.png",
+    )
+    display(Image(f"/kaggle/working/ablation_{inst.name}.png"))
+    hist = histories_by_instance.get(inst.name, {})
+    if hist:
+        plot_convergence(hist, f"Convergence -- {inst.name}", f"/kaggle/working/convergence_{inst.name}.png")
+        display(Image(f"/kaggle/working/convergence_{inst.name}.png"))
+"""))
+
+cells.append(nbf.v4.new_markdown_cell(
+"""## 4. When every instance reports complete
+
+- `combined` holds all 30 runs x 5 conditions x 5 instances -- the same
+  shape of data the paper reports in its Table 1-2, directly comparable
+  because every parameter matches.
+- Compare each instance's row A/B (baseline vs. published MPACO) against
+  the paper's own reported numbers first, as a sanity check that this
+  reproduction is faithful, before trusting the C/D/E novelty comparisons.
+- `docs/ablation_study.md` should be rewritten from this real data once
+  complete (it currently still describes the small-scale smoke test used
+  before this notebook existed) -- that's the next step, not done yet.
+"""))
+
+nb["cells"] = cells
+with open("mpaco_full_protocol.ipynb", "w") as f:
+    nbf.write(nb, f)
+print("wrote mpaco_full_protocol.ipynb")
