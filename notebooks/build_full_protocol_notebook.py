@@ -36,6 +36,27 @@ about the experiment itself (seeds, hyperparameters, instances) changes
 between sessions — only how the ~60-hour compute is spread across however
 many sessions it takes.
 
+## Getting the code onto Kaggle -- two ways, auto-detected below
+
+This repo isn't pushed to a real GitHub remote yet (the notebook below no
+longer assumes it is -- that line caused a hard failure in an earlier
+version of this notebook, since `git clone` against a placeholder URL
+fails, which then cascades into every later cell). Until the GitHub push
+happens, use a **Kaggle Dataset** instead -- it needs no GitHub account
+action at all:
+
+1. On Kaggle: *Datasets* -> *New Dataset* -> upload `mpaco-lab.zip` (the
+   file you already have) -> create it (can be private).
+2. In this notebook: *Add Data* -> *Your Datasets* -> pick the dataset you
+   just created.
+3. Run all cells. The setup cell below scans `/kaggle/input/*/` for a
+   folder containing `src/mpaco`, unzips/copies it into
+   `/kaggle/working/mpaco-lab`, and uses that -- no cloning needed.
+
+Once the repo *is* pushed to GitHub, set `REPO_URL` below to the real
+URL; the setup cell tries the Kaggle Dataset first and only falls back to
+`git clone` if no such dataset is attached, so either path keeps working.
+
 ## How to actually run this across multiple Kaggle sessions
 
 Kaggle wipes `/kaggle/working/` between interactive sessions, but a
@@ -60,22 +81,71 @@ can be reattached as an input to the next run. So each session:
 
 cells.append(nbf.v4.new_markdown_cell("## 1. Setup"))
 cells.append(nbf.v4.new_code_cell(
-"""import glob, os, shutil, sys, subprocess
+"""import glob, os, shutil, sys, subprocess, zipfile
 
-REPO_URL = "https://github.com/ProHamedM/mpaco-lab.git"  # update to the real repo URL
+REPO_URL = "https://github.com/ProHamedM/mpaco-lab.git"  # update once the real repo is pushed
 REPO_DIR = "/kaggle/working/mpaco-lab"
 CKPT_DIR = "/kaggle/working/checkpoints"
 
+
+def _find_code_in_inputs():
+    \"\"\"Look for this project's code already attached as a Kaggle input --
+    either an unzipped 'src/mpaco' folder, or a .zip containing one.\"\"\"
+    for marker in glob.glob("/kaggle/input/**/src/mpaco", recursive=True):
+        # marker = .../<something>/src/mpaco -> the repo root is two levels up
+        return os.path.dirname(os.path.dirname(marker))
+    for zpath in glob.glob("/kaggle/input/**/*.zip", recursive=True):
+        try:
+            with zipfile.ZipFile(zpath) as zf:
+                names = zf.namelist()
+                root_dirs = {n.split("/")[0] for n in names if "/" in n}
+                for root in root_dirs:
+                    if any(n.startswith(f"{root}/src/mpaco/") for n in names):
+                        zf.extractall("/kaggle/working/_extracted")
+                        return os.path.join("/kaggle/working/_extracted", root)
+        except zipfile.BadZipFile:
+            continue
+    return None
+
+
+def _clone_url():
+    \"\"\"Public repo: REPO_URL as-is. Private repo: embed a token from Kaggle
+    Secrets (Add-ons > Secrets > name it GITHUB_TOKEN) -- no code change
+    needed beyond adding the secret.\"\"\"
+    try:
+        from kaggle_secrets import UserSecretsClient
+        token = UserSecretsClient().get_secret("GITHUB_TOKEN")
+        if token and REPO_URL.startswith("https://"):
+            return REPO_URL.replace("https://", f"https://{token}@", 1)
+    except Exception:
+        pass  # no secret set, or not running on Kaggle -- fall back to plain URL
+    return REPO_URL
+
+
 if not os.path.exists(REPO_DIR):
-    subprocess.run(["git", "clone", "--depth", "1", REPO_URL, REPO_DIR], check=False)
+    found = _find_code_in_inputs()
+    if found:
+        shutil.copytree(found, REPO_DIR)
+        print(f"Using project code from Kaggle input dataset: {found}")
+    else:
+        print("No Kaggle Dataset with the project code found -- trying git clone...")
+        subprocess.run(["git", "clone", "--depth", "1", _clone_url(), REPO_DIR], check=False)
 
 src_path = os.path.join(REPO_DIR, "src")
-if os.path.isdir(src_path) and src_path not in sys.path:
+if not os.path.isdir(src_path):
+    raise RuntimeError(
+        "Could not find the project code. Either (a) upload mpaco-lab.zip as a "
+        "Kaggle Dataset and attach it via 'Add Data', or (b) set REPO_URL above "
+        "to the real pushed GitHub repo. See the markdown cell above for details."
+    )
+if src_path not in sys.path:
     sys.path.insert(0, src_path)
 
-!pip install -q numpy scipy networkx pandas matplotlib
+!pip install -q numpy scipy networkx pandas matplotlib threadpoolctl
 
-# TSPLIB .tsp files are gitignored in the repo (licensing), so fetch them here.
+# TSPLIB .tsp files are gitignored in the repo (licensing). download_tsplib.py
+# tries the official TSPLIB95 archive first, falling back to a GitHub mirror
+# only if that host is unreachable -- never a manual upload.
 subprocess.run([sys.executable, os.path.join(REPO_DIR, "scripts", "download_tsplib.py")], check=False)
 
 # Auto-resume: look for a previous session's checkpoints mounted as an input

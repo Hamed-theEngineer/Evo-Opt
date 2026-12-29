@@ -38,12 +38,31 @@ def _run_one(instance: TSPInstance, factory, algo_name: str, trial: int, max_ite
 
     Must be a module-level function (not a closure/lambda) so it can be
     pickled and shipped to a worker process.
+
+    IMPORTANT: pins this process's BLAS/OpenMP thread pools to 1 thread.
+    Without this, each worker process's NumPy also tries to multi-thread
+    its own linear-algebra calls, so n_workers processes x (BLAS's own
+    thread count, often = cpu count) threads end up fighting over the
+    same cores -- oversubscription that was measured to cause a ~36x
+    slowdown on a real run (20000+s per run instead of the ~500s
+    sequential, single-thread measurement). Parallelism here already
+    comes entirely from running independent runs in separate processes;
+    each process's own math should stay single-threaded.
     """
+    try:
+        from threadpoolctl import threadpool_limits
+        _limiter = threadpool_limits(limits=1)
+    except ImportError:
+        _limiter = None
+
     params = ACOParams(max_iter=max_iter, seed=seed)
     solver = factory(instance, params)
     t0 = time.time()
     _, best_len, history = solver.run()
     elapsed = time.time() - t0
+
+    if _limiter is not None:
+        _limiter.unregister()
     row = {
         "instance": instance.name,
         "algorithm": algo_name,
