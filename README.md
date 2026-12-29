@@ -41,7 +41,8 @@ submission.
 ## Quickstart (local)
 
 ```bash
-pip install -r requirements.txt
+bash scripts/setup_venv.sh   # creates .venv/ and installs requirements.txt into it
+source .venv/bin/activate
 python -m pytest tests/ -q
 PYTHONPATH=src python -c "
 from mpaco import random_euclidean_instance
