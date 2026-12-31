@@ -2,14 +2,9 @@
 
 Educational, from-scratch Python reproduction of:
 
-> Liu, Q., Liu, Q., Zhu, K., Zhang, J. (2026). *A multi-pheromone ant colony
-> optimization for large-scale traveling salesman problems.*
-> Applied Soft Computing, 200, 115482.
+Liu, Q., Liu, Q., Zhu, K., Zhang, J. (2026). *A multi-pheromone ant colony optimization for large-scale traveling salesman problems.* Applied Soft Computing, 200, 115482.
 
-Built for a university optimization course: reproduce the paper's method
-(MPACO), then implement and isolate two enhancements that directly answer
-the two gaps the paper's own conclusion names — toward a possible journal
-submission.
+Built for a university optimization course: reproduce the paper's method (MPACO), then implement and isolate two enhancements that directly answer the two gaps the paper's own conclusion names — toward a possible journal submission.
 
 ## Repo layout
 
@@ -120,4 +115,4 @@ complete as of this writing).
   however many Kaggle sessions it takes, rewrite `docs/ablation_study.md`'s
   real-results section from that output, then push this to an actual
   GitHub repo (the notebooks currently point at a placeholder URL in
-  `ProHamedM/mpaco-lab` — update once the real repo exists).
+  `Hamed-theEngineer/mpaco-lab` — update once the real repo exists).
