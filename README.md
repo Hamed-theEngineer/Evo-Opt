@@ -2,9 +2,14 @@
 
 Educational, from-scratch Python reproduction of:
 
-Liu, Q., Liu, Q., Zhu, K., Zhang, J. (2026). *A multi-pheromone ant colony optimization for large-scale traveling salesman problems.* Applied Soft Computing, 200, 115482.
+> Liu, Q., Liu, Q., Zhu, K., Zhang, J. (2026). *A multi-pheromone ant colony
+> optimization for large-scale traveling salesman problems.*
+> Applied Soft Computing, 200, 115482.
 
-Built for a university optimization course: reproduce the paper's method (MPACO), then implement and isolate two enhancements that directly answer the two gaps the paper's own conclusion names — toward a possible journal submission.
+Built for a university optimization course: reproduce the paper's method
+(MPACO), then implement and isolate two enhancements that directly answer
+the two gaps the paper's own conclusion names — toward a possible journal
+submission.
 
 ## Repo layout
 
@@ -35,9 +40,22 @@ Built for a university optimization course: reproduce the paper's method (MPACO)
 
 ## Quickstart (local)
 
+macOS/Linux:
 ```bash
 bash scripts/setup_venv.sh   # creates .venv/ and installs requirements.txt into it
 source .venv/bin/activate
+```
+
+Windows:
+```bat
+scripts\setup_venv.bat
+.venv\Scripts\activate
+```
+(PowerShell: `.venv\Scripts\Activate.ps1` instead -- if it refuses to run the
+script the first time, run once, not as admin: `Set-ExecutionPolicy -Scope
+CurrentUser RemoteSigned`)
+
+```bash
 python -m pytest tests/ -q
 PYTHONPATH=src python -c "
 from mpaco import random_euclidean_instance
@@ -115,4 +133,4 @@ complete as of this writing).
   however many Kaggle sessions it takes, rewrite `docs/ablation_study.md`'s
   real-results section from that output, then push this to an actual
   GitHub repo (the notebooks currently point at a placeholder URL in
-  `Hamed-theEngineer/mpaco-lab` — update once the real repo exists).
+  `ProHamedM/mpaco-lab` — update once the real repo exists).
