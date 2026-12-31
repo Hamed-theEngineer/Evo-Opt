@@ -1,0 +1,15 @@
+{
+  "instance": "lin318",
+  "n_cities": 318,
+  "edge_weight_type": "EUC_2D",
+  "known_optimal": 42029,
+  "n_trials": 30,
+  "max_iter": 20,
+  "conditions": [
+    "A: BaselineACO",
+    "B: MPACOOriginal",
+    "C: Gap1-only (Q-refine)",
+    "D: Gap2-only (soft fusion)",
+    "E: Both fixes"
+  ]
+}
