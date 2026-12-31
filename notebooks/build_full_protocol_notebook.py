@@ -152,19 +152,25 @@ subprocess.run([sys.executable, os.path.join(REPO_DIR, "scripts", "download_tspl
 #   1. A previous session's checkpoints mounted as a Kaggle input dataset
 #      (see markdown above -- "Add Data > Notebook Output Files"). Freshest
 #      when it's available, since it's this exact notebook's own last output.
-#   2. A checkpoints/ folder committed into the GitHub repo itself (manual
-#      pull/push workflow: download checkpoints/ from a finished session's
+#   2. A checkpoints folder committed into the GitHub repo itself (manual
+#      pull/push workflow: download it from a finished session's
 #      /kaggle/working/, `git add`/commit/push it from your own machine, and
 #      the next session's `git clone` above brings it back automatically --
-#      no "Add Data" step needed). Use this path when Add Data isn't available.
+#      no "Add Data" step needed). Checked at results/checkpoints (matches
+#      the layout already pushed to the repo) and, for safety, also at a
+#      bare checkpoints/ in case that layout changes later.
 #   3. Neither found -- start fresh.
 if not os.path.isdir(CKPT_DIR):
     input_candidates = glob.glob("/kaggle/input/*/checkpoints")
-    repo_ckpt = os.path.join(REPO_DIR, "checkpoints")
+    repo_ckpt_candidates = [
+        os.path.join(REPO_DIR, "results", "checkpoints"),
+        os.path.join(REPO_DIR, "checkpoints"),
+    ]
+    repo_ckpt = next((p for p in repo_ckpt_candidates if os.path.isdir(p)), None)
     if input_candidates:
         shutil.copytree(input_candidates[0], CKPT_DIR)
         print(f"Resumed from previous session's checkpoint (Add Data): {input_candidates[0]}")
-    elif os.path.isdir(repo_ckpt):
+    elif repo_ckpt:
         shutil.copytree(repo_ckpt, CKPT_DIR)
         print(f"Resumed from checkpoints committed in the repo: {repo_ckpt}")
     else:
@@ -262,15 +268,15 @@ you choose.
    `/kaggle/working/checkpoints/` and download it: select the folder's
    files (or the whole `checkpoints` folder if Kaggle offers a folder
    download) and save them locally.
-2. On your own machine, place that `checkpoints/` folder at the **root**
-   of your `evo-opt` repo (same level as `src/`, `README.md`), replacing
-   whatever was there before.
-3. `git add checkpoints/ && git commit -m "checkpoint: <instance/progress>" && git push`
+2. On your own machine, place that folder's contents at
+   `results/checkpoints/` in your `evo-opt` repo (matching what's already
+   pushed there), replacing whatever was there before.
+3. `git add results/checkpoints/ && git commit -m "checkpoint: <instance/progress>" && git push`
    -- from your machine, when you've checked it.
 4. Next Kaggle session: the setup cell's `git clone` above pulls your repo
-   fresh, finds `checkpoints/` already inside it, and resumes from there
-   automatically (step 2 of the auto-resume logic in section 1) -- no
-   "Add Data" needed.
+   fresh, finds `results/checkpoints/` already inside it, and resumes from
+   there automatically (step 2 of the auto-resume logic in section 1) --
+   no "Add Data" needed.
 """))
 
 cells.append(nbf.v4.new_markdown_cell(
