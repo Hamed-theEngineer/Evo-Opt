@@ -1,0 +1,70 @@
+9.3s 1 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+9.3s 2 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+9.3s 3 0.00s - to python to disable frozen modules.
+9.3s 4 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+10.0s 5 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+10.0s 6 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+10.0s 7 0.00s - to python to disable frozen modules.
+10.0s 8 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+11.4s 9 Cloning into '/kaggle/working/mpaco-lab'...
+11.6s 10 Cloning into '/kaggle/working/mpaco-lab'...
+11.6s 11 
+11.6s 12 Cloning into '/kaggle/working/mpaco-lab'...
+17.0s 13 Downloading 5 instance(s) to /kaggle/working/mpaco-lab/data/tsplib/
+17.0s 14 lin318: downloaded (4253 bytes)
+17.0s 15 pcb442: downloaded (12414 bytes)
+17.0s 16 att532: downloaded (7391 bytes)
+17.0s 17 rat783: downloaded (9739 bytes)
+17.0s 18 pr1002: downloaded (14744 bytes)
+17.0s 19 
+17.0s 20 5/5 succeeded.
+17.0s 21 Downloading 5 instance(s) to /kaggle/working/mpaco-lab/data/tsplib/
+17.0s 22 lin318: downloaded (4253 bytes)
+17.0s 23 pcb442: downloaded (12414 bytes)
+17.0s 24 att532: downloaded (7391 bytes)
+17.0s 25 rat783: downloaded (9739 bytes)
+17.0s 26 pr1002: downloaded (14744 bytes)
+17.0s 27 
+17.0s 28 5/5 succeeded.
+17.0s 29 No previous checkpoint found -- starting fresh.
+19.5s 30 lin318 318 cities, edge_weight_type = EUC_2D
+19.5s 31 pcb442 442 cities, edge_weight_type = EUC_2D
+19.5s 32 att532 532 cities, edge_weight_type = ATT
+19.5s 33 rat783 783 cities, edge_weight_type = EUC_2D
+19.5s 34 pr1002 1002 cities, edge_weight_type = EUC_2D
+19.5s 35 [lin318] 0/150 runs already checkpointed; 150 remaining this call.
+20509.7s 36 [lin318] A: BaselineACO trial=2 len=42307.6 (20489.8s) -- 1/4 this call, 341.5 min elapsed
+20748.9s 37 [lin318] A: BaselineACO trial=1 len=42165.4 (20729.1s) -- 2/5 this call, 345.5 min elapsed
+20789.1s 38 [lin318] A: BaselineACO trial=0 len=42165.4 (20769.3s) -- 3/6 this call, 346.2 min elapsed
+20828.0s 39 [lin318] A: BaselineACO trial=3 len=42153.1 (20808.2s) -- 4/7 this call, 346.8 min elapsed
+40902.2s 40 [lin318] A: BaselineACO trial=6 len=42176.9 (20113.0s) -- 5/8 this call, 681.4 min elapsed
+40930.1s 41 [lin318] A: BaselineACO trial=4 len=42449.0 (20420.4s) -- 6/8 this call, 681.8 min elapsed
+40934.0s 42 [lin318] A: BaselineACO trial=7 len=42176.9 (20106.0s) -- 7/8 this call, 681.9 min elapsed
+41060.4s 43 [lin318] A: BaselineACO trial=5 len=42449.0 (20311.7s) -- 8/8 this call, 684.0 min elapsed
+41060.4s 44 [lin318] 8/150 done, stopped (budget or done for now)
+41060.4s 45 [pcb442] skipped this session -- time budget exhausted.
+41060.4s 46 [att532] skipped this session -- time budget exhausted.
+41060.4s 47 [rat783] skipped this session -- time budget exhausted.
+41060.4s 48 [pr1002] skipped this session -- time budget exhausted.
+41060.4s 49 
+41060.4s 50 Session summary: 0/5 instances fully complete.
+41060.4s 51 still remaining: lin318 (8/150)
+41060.4s 52 still remaining: pcb442 (0/150)
+41060.4s 53 still remaining: att532 (0/150)
+41060.4s 54 still remaining: rat783 (0/150)
+41060.4s 55 still remaining: pr1002 (0/150)
+41060.4s 56 
+41060.4s 57 Not finished yet -- commit this version and resume next session.
+41060.5s 58 instance      algorithm  mean_length  std_length  best_length
+41060.5s 59 lin318 A: BaselineACO 42255.424089  129.116435 42153.104998
+41064.7s 60 /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+41064.7s 61 cells[i][c] = re.sub('\\\\\|', '|', cell)
+41065.0s 62 /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+41065.0s 63 text = re.sub(r'_', '\_', text) # Escape underscores in display text
+41065.9s 64 [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+41066.0s 65 [NbConvertApp] Writing 138710 bytes to __notebook__.ipynb
+41069.1s 66 [NbConvertApp] Converting notebook __notebook__.ipynb to html
+41069.7s 67 [NbConvertApp] Support files will be in __results___files/
+41069.7s 68 [NbConvertApp] Making directory __results___files
+41069.7s 69 [NbConvertApp] Making directory __results___files
+41069.7s 70 [NbConvertApp] Writing 299291 bytes to __results__.html
